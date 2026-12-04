@@ -1,0 +1,59 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Keranjang belanja Exobucha: periksa pesanan, checkout lewat WhatsApp, dan bayar dengan QRIS."><meta name="theme-color" content="#70452f"><title>Keranjang | Exobucha</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css">
+<!-- meta:start -->
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:site_name" content="Exobucha">
+<meta property="og:locale" content="id_ID">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Keranjang">
+<meta property="og:description" content="Keranjang belanja Exobucha: periksa pesanan, checkout lewat WhatsApp, dan bayar dengan QRIS.">
+<meta name="twitter:card" content="summary">
+<meta name="robots" content="noindex,follow">
+<!-- meta:end -->
+</head>
+<body>
+<!-- layout:header:start -->
+<a class="skip-link" href="#main">Lewati ke konten utama</a>
+<div class="topbar"><div class="container"><span>Segar, bersoda, dari kulit kopi.</span><span>Kombucha kulit kopi · Sukoharjo, Jawa Tengah</span></div></div>
+<header class="navbar"><div class="container nav-inner"><a class="brand" href="index.html"><img src="assets/logo-exobucha-kecil.webp" alt="" width="52" height="52"><span>EXOBUCHA</span></a><button class="nav-toggle" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="primaryNav">☰</button><nav class="nav-links" id="primaryNav" aria-label="Navigasi utama"><a href="index.html">Beranda</a><a href="tentang.html">Tentang</a><a href="menu.html">Menu</a><a href="berita.html">Artikel</a><a href="kontak.html">Kontak</a><a class="nav-cart" href="keranjang.html">Keranjang<span class="nav-cart-count" hidden></span></a><a class="nav-cta" href="menu.html">Pesan sekarang ↗</a></nav></div></header>
+<!-- layout:header:end -->
+<main id="main" tabindex="-1"><section class="page-hero"><div class="container"><div class="eyebrow">Belanja</div><h1>Keranjang &amp; <em>pembayaran</em></h1><p>Periksa pesanan, kirim checkout ke WhatsApp, lalu bayar dengan QRIS setelah admin mengonfirmasi.</p></div></section>
+<section class="section"><div class="container wide-container">
+<aside class="menu-side" id="cartAnchor"><section class="cart-panel" id="cartPanel"><div class="cart-head"><div><div class="eyebrow">Belanja</div><h2>Keranjang <span class="cart-count" id="cartCount">0</span></h2></div></div><div id="cartItems"></div><div class="cart-total"><strong>Total sementara</strong><strong id="cartTotal">Rp0</strong></div><p class="small bundle-note">Pesanan 3 botol atau lebih dapat menanyakan promo bundel / bantuan ongkir lokal. Promo tidak otomatis terpotong; admin memeriksa area layanan dan mengonfirmasi nilai akhirnya melalui WhatsApp.</p><p class="small ship-note" id="shipNote"><strong>Belum termasuk ongkir.</strong> Pengiriman dapat memakai Gojek; ketersediaan, estimasi, dan ongkir dikonfirmasi admin lewat WhatsApp sebelum pesanan diproses.</p><section class="cart-policy" aria-labelledby="cartPolicyTitle"><h3 id="cartPolicyTitle">Kebijakan pengiriman &amp; klaim</h3><ul>
+<li>Keaslian produk dan detail varian dikonfirmasi oleh admin sebelum pesanan disetujui.</li>
+<li>Produk dikemas menggunakan pelindung botol dan kardus sesuai kebutuhan pengiriman.</li>
+<li>Untuk menjaga kualitas minuman fermentasi berkarbonasi, pengiriman lokal/kurir instan lebih disarankan. Metode dan estimasi pengiriman dikonfirmasi admin.</li>
+<li>Jika botol diterima pecah atau bocor, segera hubungi admin dan sertakan foto kondisi paket serta video unboxing utuh sejak paket masih tersegel. Klaim akan ditinjau berdasarkan bukti dan kondisi pengiriman.</li>
+<li>Jangan membuka atau mengonsumsi produk jika segel rusak, botol bocor, atau kondisi produk meragukan.</li>
+</ul><h3>Pembayaran &amp; pembatalan</h3><ul>
+<li>Pesanan diproses setelah pembayaran diterima. Untuk ambil di tempat, cara bayar dapat disepakati dengan admin.</li>
+<li>Setelah admin mengonfirmasi, stok ditahan untuk Anda. Jika belum dibayar sampai batas waktu yang tertera di halaman <a href="cek-pesanan.html">Cek Pesanan</a>, pesanan dibatalkan otomatis dan stok dilepas.</li>
+<li>Ingin membatalkan? Hubungi admin sebelum pesanan dibayar dan diproses. Pesanan yang sudah diproses atau dikirim tidak dapat dibatalkan.</li>
+</ul><p class="small">Sudah memesan? <a href="cek-pesanan.html">Cek status pesanan</a>.</p><p class="small">Jam layanan dan ketersediaan kurir mengikuti konfirmasi admin. Jangan menganggap pesanan diterima sebelum admin memberi ACC.</p></section>
+<div class="checkout-fields"><label>Nama pemesan<input id="buyerName" type="text" placeholder="Nama lengkap"></label><label>Nomor WhatsApp<input id="buyerPhone" type="tel" placeholder="08xxxxxxxxxx"></label><label>Alamat pengiriman (opsional)<textarea id="buyerAddress" rows="2" placeholder="Alamat pengiriman"></textarea></label><label>Catatan (opsional)<textarea id="buyerNote" rows="2" placeholder="Catatan pesanan"></textarea></label><label class="remember-row"><input type="checkbox" id="rememberBuyer" checked> <span>Ingat nama, nomor, dan alamat di perangkat ini agar pesanan berikutnya lebih cepat</span></label><p class="small remember-note">Disimpan hanya di browser Anda, tidak dikirim ke server. <button type="button" class="link-btn" id="forgetBuyer">Hapus data tersimpan</button></p></div><button class="btn" id="checkoutBtn" type="button">Checkout melalui WhatsApp</button><p class="small">Pesanan dikirim sebagai permintaan checkout. Admin akan memeriksa ketersediaan dan memberikan ACC serta tagihan final.</p></section></aside>
+</div></section>
+<section class="section pay-section" id="pembayaran"><div class="container"><div class="pay-card">
+<div class="pay-qr is-empty" id="qrisBox"><canvas id="qrisCanvas" role="img" aria-label="Kode QRIS pembayaran Exobucha" hidden></canvas><p class="pay-empty" id="qrisEmpty">Tambahkan produk ke keranjang untuk menampilkan QRIS sesuai total.</p></div>
+<div class="pay-text"><div class="eyebrow">Pembayaran</div><h2>Bayar dengan QRIS</h2>
+<p class="pay-total" id="qrisTotal" aria-live="polite"></p>
+<p class="pay-warn" id="qrisWarn" hidden></p><p class="small" id="qrisStatus" role="status" hidden></p><button class="btn light" id="qrisCheck" type="button" hidden>Cek tagihan sekarang</button>
+<label class="pay-extra">Ongkir atau biaya lain dari admin (opsional, Rp)<input id="qrisExtra" type="number" min="0" max="9999999" step="500" inputmode="numeric" placeholder="0"></label>
+<button class="btn" id="qrisDownload" type="button" hidden>Unduh gambar QRIS</button>
+<ol><li>Pilih produk, lalu kirim pesanan lewat tombol Checkout WhatsApp.</li><li>Tunggu admin mengonfirmasi ketersediaan dan ongkir. Bila pesanan Anda tercatat otomatis, kode QRIS muncul sendiri dengan tagihan final setelah admin mengisi ongkir.</li><li>Jika tidak muncul otomatis, isi kolom ongkir/biaya lain dengan nominal dari admin agar QRIS sama dengan tagihan.</li><li>Buka aplikasi bank atau e-wallet, pilih <b>Scan QRIS</b>, lalu pindai kode ini. Jika memakai HP yang sama, unduh gambarnya dan pilih dari galeri.</li><li>Nominal sudah terisi otomatis. Bayar, lalu kirim bukti pembayaran ke admin.</li></ol>
+<p class="small">Jangan membayar sebelum admin mengonfirmasi pesanan, dan pastikan nominal sama dengan tagihan dari admin. Pembayaran juga dapat dilakukan lewat transfer atau tunai.</p></div></div></div></section>
+</main>
+<!-- layout:footer:start -->
+<footer class="footer"><div class="container"><div class="footer-grid"><div><h3>EXOBUCHA</h3><p>Segar, bersoda, dari kulit kopi. Inovasi kombucha kulit kopi yang mengangkat potensi hasil samping kopi menjadi minuman dengan pengalaman rasa yang unik.</p></div><div><h3>Navigasi</h3><p><a href="tentang.html">Tentang Kami</a></p><p><a href="menu.html">Menu</a></p><p><a href="keranjang.html">Keranjang</a></p><p><a href="cek-pesanan.html">Cek Pesanan</a></p><p><a href="berita.html">Artikel Edukasi</a></p><p><a href="kontak.html">Kontak & Pemesanan</a></p><p><a href="search.html">Pencarian</a></p></div><div><h3>Alamat</h3><p>Jl. Ir. Soekarno No. 69, Dusun I, Madegondo, Kecamatan Grogol, Kabupaten Sukoharjo, Jawa Tengah 57273</p><p><a href="https://www.instagram.com/tobi.exobucha/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.tiktok.com/@tobi.exobucha" target="_blank" rel="noopener">TikTok</a></p><p><a href="kebijakan_privasi.html">Kebijakan Privasi</a> · <a href="syarat_ketentuan.html">Syarat & Ketentuan</a></p></div></div><div class="footer-bottom">© 2026 Exobucha. Seluruh hak cipta dilindungi.</div></div></footer>
+<!-- layout:footer:end -->
+<!-- scripts:start -->
+<script src="config.js" defer></script>
+<script src="js/data.js" defer></script>
+<script src="js/core.js" defer></script>
+<script src="js/api.js" defer></script>
+<script src="js/qr.js" defer></script>
+<script src="js/cart.js" defer></script>
+<script src="js/qris.js" defer></script>
+<script src="js/site.js" defer></script>
+<!-- scripts:end -->
+</body></html>
