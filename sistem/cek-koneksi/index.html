@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Cek Koneksi Backend | Exobucha</title>
+<link rel="icon" href="../../shared/img/favicon.ico" sizes="32x32">
+<style>
+:root{--m:#6F1D1B;--c:#99582A;--g:#BB9457;--d:#432818;--k:#FFE6A7}
+*{box-sizing:border-box}
+body{margin:0;background:#FFF9EC;color:var(--d);font:16px/1.55 "Plus Jakarta Sans","Segoe UI",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 18px 60px}
+h1{font-family:Fraunces,Georgia,serif;color:var(--m);margin:0 0 6px;font-size:1.9rem}
+p.lead{margin:0 0 18px;color:#6D4E2E}
+.card{background:#fff;border:1px solid #E6D3AE;border-radius:14px;padding:16px 18px;margin:12px 0}
+.row{display:flex;gap:12px;align-items:flex-start}
+.ico{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;font-size:15px;background:var(--g)}
+.ok .ico{background:#4d7a3a}.bad .ico{background:var(--m)}.warn .ico{background:var(--c)}
+.row h2{margin:0;font-size:1rem}
+.row p{margin:3px 0 0;font-size:.93rem}
+pre{background:#FFF3D5;border:1px solid #E6D3AE;border-radius:10px;padding:10px 12px;overflow:auto;font-size:.82rem;white-space:pre-wrap;word-break:break-word;margin:8px 0 0}
+button{background:var(--m);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:600 .95rem inherit;cursor:pointer;margin-right:8px}
+button.alt{background:#fff;color:var(--m);border:1px solid var(--m)}
+.verdict{border-left:5px solid var(--m);background:#FFF3D5}
+code{background:#FFF3D5;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere;word-break:break-all}body{overflow-x:hidden}html{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar{display:none}main,main *{min-width:0;max-width:100%}
+</style></head><body><main>
+<h1>Cek Koneksi Backend</h1>
+<p class="lead">Halaman bantu untuk pemilik situs. Tes ini memanggil Google Apps Script yang diatur di <code>config.js</code> dan menjelaskan penyebab bila gagal.</p>
+<p><button id="run">Jalankan Tes</button><button id="copy" class="alt">Salin Laporan</button></p>
+<div id="out"></div>
+<div id="verdict"></div>
+<script src="../../shared/config.js"></script>
+<script>
+(function(){
+  var out=document.getElementById('out'), verdict=document.getElementById('verdict'), report=[];
+  var cfg=window.EXO_CONFIG||{};
+  var url=String(cfg.API_URL||cfg.REVIEW_ENDPOINT||'').trim();
+  function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]});}
+  function add(kind,title,text,detail){
+    var sym=kind==='ok'?'✓':kind==='bad'?'✗':'!';
+    var h='<div class="card '+kind+'"><div class="row"><div class="ico">'+sym+'</div><div><h2>'+esc(title)+'</h2><p>'+text+'</p>'+(detail?'<pre>'+esc(detail)+'</pre>':'')+'</div></div></div>';
+    out.insertAdjacentHTML('beforeend',h);
+    report.push((kind==='ok'?'[OK] ':kind==='bad'?'[GAGAL] ':'[PERINGATAN] ')+title+' - '+text.replace(/<[^>]+>/g,'')+(detail?'\n'+detail:''));
+  }
+  function withParam(u,q){return u+(u.indexOf('?')===-1?'?':'&')+q;}
+  function snippet(t){return t.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/<style[\s\S]*?<\/style>/gi,'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,220);}
+
+  async function probe(u,ms){
+    var ctl=new AbortController(), t0=performance.now(), to=setTimeout(function(){ctl.abort();},ms);
+    try{
+      var res=await fetch(u,{signal:ctl.signal});
+      var text=await res.text();
+      return {kind:'resp',status:res.status,ok:res.ok,redirected:res.redirected,finalUrl:res.url,text:text,ms:Math.round(performance.now()-t0)};
+    }catch(e){
+      return {kind:e&&e.name==='AbortError'?'timeout':'network',err:String(e&&e.message||e),ms:Math.round(performance.now()-t0)};
+    }finally{clearTimeout(to);}
+  }
+
+  function explainHtml(text){
+    var t=text.toLowerCase();
+    if(t.indexOf('accounts.google.com')>-1||t.indexOf('sign in')>-1||t.indexOf('login')>-1||t.indexOf('authorization')>-1)
+      return 'Server membalas halaman <b>login Google</b>, artinya Web App belum bisa diakses publik. Atur <b>Who has access = Anyone</b> lalu deploy versi baru.';
+    if(t.indexOf('script function not found')>-1)
+      return 'Fungsi <code>doGet</code> / <code>doPost</code> tidak ada di versi yang di-deploy. Pastikan <code>Code.gs</code> lengkap lalu deploy <b>New version</b>.';
+    if(t.indexOf('unable to open the file')>-1||t.indexOf('sorry, unable')>-1)
+      return 'Script tidak bisa membuka file/Spreadsheet. Periksa ID Spreadsheet di <code>Code.gs</code> dan pastikan akun pemilik script punya akses ke file itu.';
+    if(t.indexOf('typeerror')>-1||t.indexOf('referenceerror')>-1||t.indexOf('exception')>-1)
+      return 'Script berjalan tetapi <b>error di dalam kode</b>. Buka Apps Script → <b>Executions</b> untuk melihat baris yang gagal.';
+    return 'Server membalas HTML, bukan JSON. Biasanya Web App salah deploy atau <code>doGet</code> mengembalikan teks biasa, bukan <code>ContentService</code> JSON.';
+  }
+
+  async function run(){
+    out.innerHTML=''; verdict.innerHTML=''; report=['Laporan Cek Koneksi Exobucha - '+new Date().toISOString(),'Halaman: '+location.href];
+    var problems=[];
+    // 1. URL
+    if(!url){
+      add('bad','API_URL kosong','Isi <code>API_URL</code> di <code>config.js</code> dengan URL Web App (berakhiran <code>/exec</code>).');
+      verdict.innerHTML='<div class="card verdict"><b>Kesimpulan:</b> situs belum diberi alamat backend.</div>'; return;
+    }
+    var shown=url.replace(/(\/s\/)([^/]{6})[^/]*/,'$1$2…');
+    add('ok','API_URL terbaca',shown?'Alamat: <code>'+esc(shown)+'</code>':'' );
+    if(/\/a\/macros\/[^/]+\//.test(url)){
+      add('bad','URL terikat domain organisasi','URL ini berbentuk <code>/a/macros/NAMA-DOMAIN/s/...</code>. Itu hanya bisa dipakai akun dari domain tersebut, sehingga pelanggan umum dialihkan ke login Google. Gunakan URL <code>https://script.google.com/macros/s/.../exec</code> dari deployment dengan akses <b>Anyone</b>.');
+      problems.push('domain');
+    }
+    if(/\/dev(\?|$)/.test(url)){
+      add('bad','URL berakhiran /dev','URL <code>/dev</code> hanya untuk pengujian oleh pemilik. Pakai URL <code>/exec</code> dari <b>Deploy → Manage deployments</b>.'); problems.push('dev');
+    }
+    if(!/^https:\/\/script\.google\.com\//.test(url)) add('warn','Bukan alamat script.google.com','Pastikan URL benar-benar Web App Apps Script.');
+    // 2. stok
+    var r=await probe(withParam(url,'action=stock'),15000);
+    if(r.kind==='timeout'){
+      add('bad','Tes stok: waktu habis','Tidak ada balasan dalam 15 detik. Penyebab umum: script sangat lambat (membaca terlalu banyak baris), atau deployment macet. Coba buka URL di tab baru dan lihat berapa lama balasannya.',r.err);
+      problems.push('timeout');
+    }else if(r.kind==='network'){
+      add('bad','Tes stok: gagal terhubung','Browser tidak bisa membaca balasan. Hampir selalu karena Web App <b>tidak publik</b> (dialihkan ke login Google tanpa header CORS), URL salah/deployment sudah dihapus, atau jaringan/ekstensi memblokir.',r.err);
+      problems.push('network');
+    }else{
+      var j=null; try{j=JSON.parse(r.text);}catch(e){}
+      if(!r.ok){
+        add('bad','Tes stok: HTTP '+r.status,(r.status===403?'Akses ditolak: Web App belum diatur ke <b>Anyone</b>.':r.status===404?'URL tidak ditemukan: deployment dihapus atau ID salah.':'Server mengembalikan error.'),snippet(r.text));
+        problems.push('http');
+      }else if(!j){
+        add('bad','Tes stok: balasan bukan JSON',explainHtml(r.text),snippet(r.text));
+        problems.push('html');
+      }else if(j.ok!==true){
+        add('bad','Tes stok: script membalas error','Script berjalan tetapi menolak permintaan. Pesan dari server: <code>'+esc(j.error||j.message||'(tanpa pesan)')+'</code>',JSON.stringify(j).slice(0,300));
+        problems.push('server');
+      }else if(typeof j.stock!=='object'||j.stock===null){
+        add('bad','Tes stok: format salah','JSON ok tetapi tidak ada objek <code>stock</code>. Situs mengharapkan <code>{"ok":true,"stock":{...}}</code>.',JSON.stringify(j).slice(0,300));
+        problems.push('format');
+      }else{
+        var n=Object.keys(j.stock).length;
+        add('ok','Tes stok berhasil','Balasan JSON valid dalam '+r.ms+' ms. Jumlah item stok: <b>'+n+'</b>.'+(r.ms>5000?' Catatan: balasan lambat (&gt;5 detik); situs akan menyerah di batas waktu dan memakai stok dari config.js.':''),JSON.stringify(j.stock).slice(0,240));
+        if(n===0) add('warn','Stok kosong','Sheet Katalog/Stok tidak mengembalikan data. Periksa nama tab, baris judul, dan isi sheet.');
+        if(r.ms>5000) problems.push('slow');
+      }
+    }
+    // 3. routing status
+    if(!problems.length){
+      var s=await probe(withParam(url,'action=status&id=CEK-KONEKSI&phone=0'),15000);
+      if(s.kind!=='resp') add('warn','Tes status: tidak terjangkau',esc(s.err||s.kind));
+      else{
+        var js=null; try{js=JSON.parse(s.text);}catch(e){}
+        if(!js) add('bad','Tes status: balasan bukan JSON',explainHtml(s.text),snippet(s.text));
+        else if(js.stock) add('warn','Tes status: aksi tidak dikenali','Script mengembalikan data stok untuk <code>action=status</code>. Kemungkinan versi script yang di-deploy belum yang terbaru: deploy <b>New version</b>.',JSON.stringify(js).slice(0,240));
+        else add('ok','Tes status merespons','Aksi <code>status</code> dikenali (pesanan uji memang tidak ada, itu normal).',JSON.stringify(js).slice(0,240));
+      }
+    }
+    var v;
+    if(problems.length===1&&problems[0]==='domain') v='<b>Kesimpulan:</b> tes ini berhasil, tetapi URL masih berbentuk <code>/a/macros/NAMA-DOMAIN/</code>. Alamat seperti ini dibatasi ke akun domain, jadi di perangkat pelanggan (tanpa login akun domain) kemungkinan besar gagal. Ganti ke URL deployment berakses <b>Anyone</b> (bentuk <code>/macros/s/.../exec</code>), lalu uji lagi di jendela incognito atau di HP tanpa login akun kampus.';
+    else if(!problems.length) v='<b>Kesimpulan:</b> koneksi backend sehat. Jika situs masih memakai stok lama, tunggu 1 menit (cache) atau muat ulang dengan Ctrl+F5.';
+    else if(problems.some(function(p){return p==='domain'||p==='network'||p==='html'||p==='http';})) v='<b>Kesimpulan:</b> penyebab paling mungkin adalah <b>pengaturan akses/URL deployment</b>. Buka Apps Script → <b>Deploy → Manage deployments</b> → edit → <b>Execute as: Me</b>, <b>Who has access: Anyone</b> → <b>New version</b> → Deploy, lalu tempel URL <code>/exec</code> baru ke <code>config.js</code>.';
+    else v='<b>Kesimpulan:</b> lihat pesan gagal di atas. Salin laporan dan kirim bila perlu bantuan.';
+    verdict.innerHTML='<div class="card verdict">'+v+'</div>';
+  }
+  document.getElementById('run').onclick=run;
+  document.getElementById('copy').onclick=function(){
+    var t=report.join('\n\n'); (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){alert('Laporan disalin.');},function(){prompt('Salin laporan ini:',t);});
+  };
+  run();
+})();
+</script></main></body></html>
